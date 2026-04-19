@@ -1,0 +1,41 @@
+node_modules/
+LAYOUT OF THE SHOP copy 2/
+png's /
+svgs/
+Connects-fina.png
+.env
+.env.local
+.env.production
+.netlify/
+# Unused/original 3D model files (site uses space-3d-compressed.glb only)
+assets/space-3d.glb
+assets/space-3d-nosimp.glb
+assets/space-3d-compressed.bin
+assets/space-3d-compressed0.png
+assets/space-3d-compressed1.png
+assets/space-3d-compressed2.png
+assets/space-3d-compressed3.png
+assets/space-3d-compressed4.png
+assets/space-3d-compressed5.png
+assets/space-3d-compressed6.png
+assets/space-3d-compressed7.png
+assets/space-3d-compressed8.png
+assets/space-3d-compressed9.png
+test_sync.html
+sq_test.js
+sq_test2.js
+test-*.js
+extract-*.js
+patch-script.js
+revert-script.js
+sanitize.js
+fix_icons.js
+get_cats.js
+convert-api.js
+scripts/
+supabase/
+deno.lock
+package-lock.json
+claude_updates_log.md
+supabase_star_migration.sql
+.DS_Store

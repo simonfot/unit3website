@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tree:*)",
+      "Bash(python3:*)",
+      "Bash(node:*)",
+      "Bash(node -c:*)",
+      "Bash(curl:*)",
+      "Bash(grep -rn \"START\\\\|start a\\\\|project\" /Users/simonleventis/Desktop/UNIT3/Website/deploy-backend-v2/*.js /Users/simonleventis/Desktop/UNIT3/Website/deploy-backend-v2/*.html /Users/simonleventis/Desktop/UNIT3/Website/deploy-backend-v2/*.css)",
+      "Bash(grep -rn \"centre-state\\\\|center.state\\\\|start.project\" /Users/simonleventis/Desktop/UNIT3/Website/deploy-backend-v2/*.js /Users/simonleventis/Desktop/UNIT3/Website/deploy-backend-v2/*.html)",
+      "mcp__Claude_Preview__preview_start",
+      "mcp__a2b6a599-ec38-42b9-b846-534f596e0cf0__netlify-project-services-reader",
+      "Bash(netlify deploy:*)",
+      "Bash(vercel deploy:*)",
+      "Bash(du -sh /Users/simonleventis/Desktop/UNIT3/Website/code/assets/*)",
+      "Bash(du -sh /Users/simonleventis/Desktop/UNIT3/Website/code/.netlify/functions/*)",
+      "Bash(find /Users/simonleventis/Desktop/UNIT3/Website/code -not -path */node_modules/* -not -path */.vercel/* -type f -exec du -sh {} +)"
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+# 404 error page
+[[redirects]]
+  from = "/*"
+  to = "/404.html"
+  status = 404
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# Security headers for all pages
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://ajax.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://connect.squareupsandbox.com https://connect.squareup.com https://web.squarecdn.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://items-images-production.s3.us-west-2.amazonaws.com https://square-catalog-sandbox.s3.amazonaws.com https://api.qrserver.com https://*.googleusercontent.com; connect-src 'self' https://ntboxjnkynqykujtckwi.supabase.co https://connect.squareup.com wss://ntboxjnkynqykujtckwi.supabase.co; worker-src blob:; frame-src 'self'; object-src 'none';"
+
+# Cache static assets
+[[headers]]
+  for = "*.css"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "*.js"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+# Don't cache HTML (for fresh content)
+[[headers]]
+  for = "*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Environment Variables Required (set in Netlify Dashboard):
+# - SQUARE_ACCESS_TOKEN: Your Square API access token
+#
+# To set environment variables:
+# 1. Go to Netlify Dashboard > Site Settings > Environment Variables
+# 2. Add SQUARE_ACCESS_TOKEN with your Square API key
+# 3. Redeploy the site for changes to take effect

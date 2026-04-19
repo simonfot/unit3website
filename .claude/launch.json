@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "Netlify Dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 8888
+    },
+    {
+      "name": "Static Server",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["serve", "/Users/simonleventis/Desktop/UNIT3/Website/code", "-l", "8000"],
+      "port": 8000
+    }
+  ]
+}

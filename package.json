@@ -1,0 +1,32 @@
+{
+  "name": "unit3-website",
+  "version": "2.0.0",
+  "description": "UNIT3 Community Hub Website - Centre for Ideas",
+  "private": true,
+  "scripts": {
+    "dev": "netlify dev",
+    "build": "echo 'No build step required for static site'",
+    "serve": "python3 -m http.server 8000",
+    "deploy:preview": "netlify deploy",
+    "deploy:prod": "netlify deploy --prod"
+  },
+  "keywords": [
+    "unit3",
+    "community",
+    "tottenham",
+    "art",
+    "food",
+    "agriculture"
+  ],
+  "author": "UNIT3",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "node-fetch": "^2.7.0"
+  }
+}

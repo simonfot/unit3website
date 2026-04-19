@@ -1,0 +1,44 @@
+# Environment variables
+.env
+.env.local
+.env.production
+.env.*.local
+
+# Test files
+test_sync.html
+sq_test.js
+sq_test2.js
+test-*.js
+test-*.mjs
+
+# Dependencies
+node_modules/
+npm-debug.log*
+
+# Build output
+dist/
+build/
+.output/
+
+# Vercel/Netlify
+.vercel/
+.netlify/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE/Editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Temporary/cache files
+*.tmp
+*.temp
+*.log
+
+# Large asset files (optional - comment out if needed in repo)
+# assets/space-3d-nosimp.glb

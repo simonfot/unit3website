@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>UNIT3 — CATCH THE DROP</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;900&family=Syne:wght@600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0a;
+            color: #fafafa;
+            font-family: 'Syne', sans-serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            height: 100dvh;
+            touch-action: none;
+            user-select: none;
+        }
+
+        #game-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            height: 100%;
+            max-height: 750px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* HUD */
+        #hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            font-weight: 700;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #hud .hud-score {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+        }
+
+        #hud .hud-timer {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        #hud .hud-label {
+            font-size: 0.55rem;
+            opacity: 0.5;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* Canvas */
+        #game-canvas {
+            flex: 1;
+            width: 100%;
+            display: block;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        /* Overlay screens */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(10, 10, 10, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            padding: 2rem;
+            text-align: center;
+            transition: opacity 0.3s;
+        }
+
+        .overlay.hidden {
+            display: none;
+        }
+
+        .overlay h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            letter-spacing: 4px;
+            margin-bottom: 1.5rem;
+        }
+
+        .overlay p {
+            font-size: 0.85rem;
+            line-height: 1.7;
+            opacity: 0.7;
+            max-width: 300px;
+            margin-bottom: 1.5rem;
+        }
+
+        .overlay .final-score {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            margin: 1rem 0;
+            background: linear-gradient(135deg, #fff 0%, #888 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .overlay .star-unlock {
+            font-size: 1.2rem;
+            color: #FFD700;
+            margin: 0.5rem 0 1rem;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.7;
+                transform: scale(1.05);
+            }
+        }
+
+        .btn {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            padding: 14px 40px;
+            border: 1px solid #fafafa;
+            background: transparent;
+            color: #fafafa;
+            cursor: pointer;
+            transition: all 0.15s;
+            margin-top: 0.5rem;
+        }
+
+        .btn:hover,
+        .btn:active {
+            background: #fafafa;
+            color: #0a0a0a;
+        }
+
+        .btn-small {
+            font-size: 0.65rem;
+            padding: 8px 20px;
+            opacity: 0.5;
+            border-color: rgba(255, 255, 255, 0.3);
+            margin-top: 1rem;
+        }
+
+        .btn-claim {
+            border-color: #FFD700;
+            color: #FFD700;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .btn-claim:hover {
+            background: #FFD700;
+            color: #0a0a0a;
+        }
+
+        /* Mobile touch zone indicator */
+        #touch-zone {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            pointer-events: none;
+            background: linear-gradient(transparent, rgba(255, 255, 255, 0.02));
+        }
+    </style>
+</head>
+
+<body>
+    <div id="game-wrapper">
+        <!-- HUD -->
+        <div id="hud">
+            <div>
+                <span class="hud-label">SCORE</span>
+                <span class="hud-score" id="score-display">0</span>
+            </div>
+            <div>
+                <span class="hud-label">COMBO</span>
+                <span class="hud-score" id="combo-display" style="font-size:0.9rem;">x1</span>
+            </div>
+            <div style="text-align: right;">
+                <span class="hud-label">TIME</span>
+                <span class="hud-timer" id="timer-display">60</span>
+            </div>
+        </div>
+
+        <!-- Game Canvas -->
+        <canvas id="game-canvas"></canvas>
+        <div id="touch-zone"></div>
+
+        <!-- Start Screen -->
+        <div class="overlay" id="start-screen">
+            <h1>CATCH<br>THE DROP</h1>
+            <p>Catch falling coffees ☕ and the rare rotating <strong>3</strong> symbols.<br><br>
+                ☕ = 1 point<br>
+                <strong style="font-size:1.1rem;">3</strong> = 5 points<br><br>
+                Score <strong>30+</strong> to unlock ⭐ Star 1
+            </p>
+            <button class="btn" id="start-btn">PLAY</button>
+            <button class="btn btn-small"
+                onclick="window.parent ? window.parent.postMessage('close-game','*') : window.close()">← BACK TO
+                SITE</button>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div class="overlay hidden" id="end-screen">
+            <h1>TIME'S UP</h1>
+            <div class="final-score" id="final-score">0</div>
+            <div id="star-message"></div>
+            <div id="claim-area"></div>
+            <button class="btn" id="replay-btn">PLAY AGAIN</button>
+            <button class="btn btn-small"
+                onclick="window.parent ? window.parent.postMessage('close-game','*') : window.close()">← BACK TO
+                SITE</button>
+        </div>
+    </div>
+
+    <!-- Supabase for star claims -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        (() => {
+            // ============================================
+            // CONFIG
+            // ============================================
+            const GAME_DURATION = 60; // seconds
+            const TARGET_SCORE = 30;  // score needed for star
+            const COFFEE_VALUE = 1;
+            const THREE_VALUE = 5;
+            const SPAWN_INTERVAL_START = 800; // ms
+            const SPAWN_INTERVAL_END = 350;   // ms — gets faster over time
+            const FALL_SPEED_START = 2;
+            const FALL_SPEED_END = 5;
+
+            // ============================================
+            // CANVAS SETUP
+            // ============================================
+            const canvas = document.getElementById('game-canvas');
+            const ctx = canvas.getContext('2d');
+            let W, H;
+
+            function resizeCanvas() {
+                const wrapper = document.getElementById('game-wrapper');
+                const hud = document.getElementById('hud');
+                W = wrapper.clientWidth;
+                H = wrapper.clientHeight - hud.clientHeight;
+                canvas.width = W;
+                canvas.height = H;
+            }
+
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            // ============================================
+            // GAME STATE
+            // ============================================
+            let score = 0;
+            let combo = 1;
+            let comboTimer = 0;
+            let timeLeft = GAME_DURATION;
+            let gameRunning = false;
+            let items = [];
+            let particles = [];
+            let lastSpawn = 0;
+            let playerX = W / 2;
+            let playerW = 60;
+            let playerH = 60;
+            let shakeAmount = 0;
+
+            // ============================================
+            // PIXEL ART CHARACTER (FoT inspired — spiral eyes, brain bumps, drool)
+            // Drawn procedurally on canvas for true pixel-art feel
+            // ============================================
+            function drawPlayer(x, y) {
+                const s = 3; // pixel scale
+                const cx = x;
+                const cy = y;
+
+                ctx.save();
+
+                // Head shape — rounded blob
+                ctx.fillStyle = '#e8e0d8';
+                ctx.beginPath();
+                ctx.ellipse(cx, cy - 8 * s, 10 * s, 9 * s, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#222';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Brain bumps (top of head)
+                ctx.fillStyle = '#e8e0d8';
+                const bumps = [-7, -3, 1, 5, 9];
+                bumps.forEach(bx => {
+                    ctx.beginPath();
+                    ctx.arc(cx + bx * s, cy - 17 * s, 3.5 * s, Math.PI, 0);
+                    ctx.fill();
+                    ctx.stroke();
+                });
+
+                // Dark squares on head (forehead markings)
+                ctx.fillStyle = '#222';
+                ctx.fillRect(cx - 5 * s, cy - 16 * s, 3 * s, 3 * s);
+                ctx.fillRect(cx + 3 * s, cy - 16 * s, 3 * s, 3 * s);
+
+                // Eyes — spirals (simplified as concentric circles)
+                [-4, 4].forEach(ex => {
+                    const eyeX = cx + ex * s;
+                    const eyeY = cy - 8 * s;
+
+                    // White
+                    ctx.fillStyle = '#fff';
+                    ctx.beginPath();
+                    ctx.arc(eyeX, eyeY, 4 * s, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#222';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+
+                    // Spiral effect
+                    ctx.strokeStyle = '#222';
+                    ctx.lineWidth = 1.2;
+                    const time = Date.now() / 500;
+                    for (let r = 1; r < 3.5; r += 0.3) {
+                        ctx.beginPath();
+                        ctx.arc(eyeX, eyeY, r * s, time + r, time + r + 1.5);
+                        ctx.stroke();
+                    }
+                });
+
+                // Nose — small bumps
+                ctx.fillStyle = '#d4ccc4';
+                ctx.beginPath();
+                ctx.arc(cx - 1.5 * s, cy - 2 * s, 1.5 * s, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(cx + 1.5 * s, cy - 2 * s, 1.5 * s, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Mouth — wide open
+                ctx.fillStyle = '#333';
+                ctx.beginPath();
+                ctx.ellipse(cx, cy + 3 * s, 6 * s, 3 * s, 0, 0, Math.PI);
+                ctx.fill();
+                ctx.strokeStyle = '#222';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // Tongue
+                ctx.fillStyle = '#c44';
+                ctx.beginPath();
+                ctx.ellipse(cx, cy + 5 * s, 3 * s, 2 * s, 0, 0, Math.PI);
+                ctx.fill();
+
+                // Drool
+                const droolPhase = Math.sin(Date.now() / 300) * 2;
+                ctx.fillStyle = 'rgba(200, 220, 255, 0.6)';
+                ctx.beginPath();
+                ctx.ellipse(cx + 3 * s, cy + 7 * s + droolPhase, 1 * s, (2 + droolPhase / 2) * s, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Ears
+                ctx.fillStyle = '#e8e0d8';
+                [-12, 12].forEach(ear => {
+                    ctx.beginPath();
+                    ctx.ellipse(cx + ear * s, cy - 5 * s, 2.5 * s, 3 * s, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#222';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                });
+
+                ctx.restore();
+            }
+
+            // ============================================
+            // FALLING ITEMS
+            // ============================================
+            function spawnItem() {
+                const isThree = Math.random() < 0.15; // 15% chance for rare '3'
+                items.push({
+                    x: Math.random() * (W - 40) + 20,
+                    y: -30,
+                    type: isThree ? 'three' : 'coffee',
+                    rotation: 0,
+                    size: isThree ? 28 : 24,
+                    speed: getFallSpeed() * (0.8 + Math.random() * 0.4),
+                });
+            }
+
+            function getFallSpeed() {
+                const progress = 1 - (timeLeft / GAME_DURATION);
+                return FALL_SPEED_START + (FALL_SPEED_END - FALL_SPEED_START) * progress;
+            }
+
+            function getSpawnInterval() {
+                const progress = 1 - (timeLeft / GAME_DURATION);
+                return SPAWN_INTERVAL_START + (SPAWN_INTERVAL_END - SPAWN_INTERVAL_START) * progress;
+            }
+
+            // ============================================
+            // DRAW ITEMS
+            // ============================================
+            function drawCoffee(x, y, size) {
+                const s = size / 24;
+                ctx.save();
+                ctx.translate(x, y);
+
+                // Cup body
+                ctx.fillStyle = '#f5e6d0';
+                ctx.strokeStyle = '#8B6914';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(-8 * s, -10 * s);
+                ctx.lineTo(-6 * s, 10 * s);
+                ctx.lineTo(6 * s, 10 * s);
+                ctx.lineTo(8 * s, -10 * s);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Coffee inside
+                ctx.fillStyle = '#6B3A0A';
+                ctx.beginPath();
+                ctx.moveTo(-7 * s, -5 * s);
+                ctx.lineTo(-6 * s, 10 * s);
+                ctx.lineTo(6 * s, 10 * s);
+                ctx.lineTo(7 * s, -5 * s);
+                ctx.closePath();
+                ctx.fill();
+
+                // Steam
+                const t = Date.now() / 400;
+                ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+                ctx.lineWidth = 1.5;
+                for (let i = 0; i < 3; i++) {
+                    ctx.beginPath();
+                    const sx = (i - 1) * 4 * s;
+                    ctx.moveTo(sx, -10 * s);
+                    ctx.quadraticCurveTo(sx + Math.sin(t + i) * 4, -16 * s, sx, -20 * s);
+                    ctx.stroke();
+                }
+
+                // Lid
+                ctx.fillStyle = '#333';
+                ctx.fillRect(-9 * s, -12 * s, 18 * s, 3 * s);
+
+                ctx.restore();
+            }
+
+            function drawThree(x, y, size, rotation) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(rotation);
+
+                // Glowing circle
+                ctx.fillStyle = 'rgba(255, 215, 0, 0.15)';
+                ctx.beginPath();
+                ctx.arc(0, 0, size * 0.8, 0, Math.PI * 2);
+                ctx.fill();
+
+                // The "3"
+                ctx.fillStyle = '#FFD700';
+                ctx.font = `900 ${size * 1.2}px 'Orbitron', sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('3', 0, 2);
+
+                // Outline
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 1;
+                ctx.strokeText('3', 0, 2);
+
+                ctx.restore();
+            }
+
+            // ============================================
+            // PARTICLES
+            // ============================================
+            function spawnParticles(x, y, color, count) {
+                for (let i = 0; i < count; i++) {
+                    particles.push({
+                        x, y,
+                        vx: (Math.random() - 0.5) * 6,
+                        vy: -Math.random() * 4 - 2,
+                        life: 1,
+                        color,
+                        size: Math.random() * 4 + 2,
+                    });
+                }
+            }
+
+            function updateParticles() {
+                particles = particles.filter(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.15;
+                    p.life -= 0.025;
+                    return p.life > 0;
+                });
+            }
+
+            function drawParticles() {
+                particles.forEach(p => {
+                    ctx.globalAlpha = p.life;
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+                });
+                ctx.globalAlpha = 1;
+            }
+
+            // ============================================
+            // INPUT
+            // ============================================
+            // Touch / Mouse
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                const rect = canvas.getBoundingClientRect();
+                playerX = touch.clientX - rect.left;
+            }, { passive: false });
+
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                const rect = canvas.getBoundingClientRect();
+                playerX = touch.clientX - rect.left;
+            }, { passive: false });
+
+            canvas.addEventListener('mousemove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                playerX = e.clientX - rect.left;
+            });
+
+            // Keyboard
+            let keysPressed = {};
+            document.addEventListener('keydown', (e) => { keysPressed[e.key] = true; });
+            document.addEventListener('keyup', (e) => { keysPressed[e.key] = false; });
+
+            function handleKeyboard() {
+                const speed = 8;
+                if (keysPressed['ArrowLeft'] || keysPressed['a']) playerX -= speed;
+                if (keysPressed['ArrowRight'] || keysPressed['d']) playerX += speed;
+                playerX = Math.max(playerW / 2, Math.min(W - playerW / 2, playerX));
+            }
+
+            // ============================================
+            // GAME LOOP
+            // ============================================
+            let lastTime = 0;
+            let timerAccumulator = 0;
+
+            function gameLoop(timestamp) {
+                if (!gameRunning) return;
+
+                const dt = timestamp - lastTime;
+                lastTime = timestamp;
+
+                // Timer
+                timerAccumulator += dt;
+                if (timerAccumulator >= 1000) {
+                    timerAccumulator -= 1000;
+                    timeLeft--;
+                    document.getElementById('timer-display').textContent = timeLeft;
+
+                    if (timeLeft <= 10) {
+                        document.getElementById('timer-display').style.color = '#ff4444';
+                    }
+
+                    if (timeLeft <= 0) {
+                        endGame();
+                        return;
+                    }
+                }
+
+                // Input
+                handleKeyboard();
+
+                // Spawn
+                if (timestamp - lastSpawn > getSpawnInterval()) {
+                    spawnItem();
+                    lastSpawn = timestamp;
+                }
+
+                // Combo decay
+                comboTimer -= dt;
+                if (comboTimer <= 0) {
+                    combo = 1;
+                    document.getElementById('combo-display').textContent = 'x1';
+                }
+
+                // Update items
+                items = items.filter(item => {
+                    item.y += item.speed;
+                    if (item.type === 'three') item.rotation += 0.03;
+
+                    // Collision with player
+                    const playerY = H - 40;
+                    const dx = Math.abs(item.x - playerX);
+                    const dy = Math.abs(item.y - playerY);
+                    const catchRadius = (playerW / 2 + item.size / 2) * 0.8;
+
+                    if (dx < catchRadius && dy < catchRadius) {
+                        // Caught!
+                        const basePoints = item.type === 'three' ? THREE_VALUE : COFFEE_VALUE;
+                        const points = basePoints * combo;
+                        score += points;
+                        document.getElementById('score-display').textContent = score;
+
+                        // Combo
+                        combo = Math.min(combo + 1, 5);
+                        comboTimer = 2000; // 2 second combo window
+                        document.getElementById('combo-display').textContent = `x${combo}`;
+                        if (combo >= 3) {
+                            document.getElementById('combo-display').style.color = '#FFD700';
+                        } else {
+                            document.getElementById('combo-display').style.color = '';
+                        }
+
+                        // Visual feedback
+                        const color = item.type === 'three' ? '#FFD700' : '#f5e6d0';
+                        spawnParticles(item.x, item.y, color, item.type === 'three' ? 15 : 8);
+                        shakeAmount = item.type === 'three' ? 6 : 3;
+
+                        // Floating score text
+                        spawnParticles(item.x, item.y - 20, '#fff', 0); // reuse particles array concept
+                        return false;
+                    }
+
+                    // Missed — fell off screen
+                    if (item.y > H + 30) {
+                        combo = 1;
+                        comboTimer = 0;
+                        document.getElementById('combo-display').textContent = 'x1';
+                        document.getElementById('combo-display').style.color = '';
+                        return false;
+                    }
+
+                    return true;
+                });
+
+                // Shake decay
+                shakeAmount *= 0.85;
+
+                // Particles
+                updateParticles();
+
+                // ================
+                // RENDER
+                // ================
+                ctx.save();
+
+                // Screen shake
+                if (shakeAmount > 0.5) {
+                    ctx.translate(
+                        (Math.random() - 0.5) * shakeAmount,
+                        (Math.random() - 0.5) * shakeAmount
+                    );
+                }
+
+                // Clear
+                ctx.fillStyle = '#0a0a0a';
+                ctx.fillRect(0, 0, W, H);
+
+                // Grid dots background (match site aesthetic)
+                ctx.fillStyle = 'rgba(255,255,255,0.04)';
+                for (let gx = 0; gx < W; gx += 30) {
+                    for (let gy = 0; gy < H; gy += 30) {
+                        ctx.fillRect(gx, gy, 1, 1);
+                    }
+                }
+
+                // Ground line
+                ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(0, H - 10);
+                ctx.lineTo(W, H - 10);
+                ctx.stroke();
+
+                // Draw items
+                items.forEach(item => {
+                    if (item.type === 'coffee') {
+                        drawCoffee(item.x, item.y, item.size);
+                    } else {
+                        drawThree(item.x, item.y, item.size, item.rotation);
+                    }
+                });
+
+                // Draw player
+                drawPlayer(playerX, H - 40);
+
+                // Draw particles
+                drawParticles();
+
+                ctx.restore();
+
+                requestAnimationFrame(gameLoop);
+            }
+
+            // ============================================
+            // START / END
+            // ============================================
+            function startGame() {
+                score = 0;
+                combo = 1;
+                comboTimer = 0;
+                timeLeft = GAME_DURATION;
+                items = [];
+                particles = [];
+                shakeAmount = 0;
+                playerX = W / 2;
+
+                document.getElementById('score-display').textContent = '0';
+                document.getElementById('combo-display').textContent = 'x1';
+                document.getElementById('combo-display').style.color = '';
+                document.getElementById('timer-display').textContent = GAME_DURATION;
+                document.getElementById('timer-display').style.color = '';
+
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('end-screen').classList.add('hidden');
+
+                gameRunning = true;
+                lastTime = performance.now();
+                timerAccumulator = 0;
+                lastSpawn = 0;
+                requestAnimationFrame(gameLoop);
+            }
+
+            function endGame() {
+                gameRunning = false;
+
+                document.getElementById('final-score').textContent = score;
+
+                const msgEl = document.getElementById('star-message');
+                const claimEl = document.getElementById('claim-area');
+
+                if (score >= TARGET_SCORE) {
+                    msgEl.innerHTML = '<div class="star-unlock">⭐ STAR 1 UNLOCKED ⭐</div>';
+                    // Check if user can claim
+                    claimEl.innerHTML = '<button class="btn btn-claim" onclick="attemptClaim()">CLAIM 10 UNITS</button>';
+                } else {
+                    const needed = TARGET_SCORE - score;
+                    msgEl.innerHTML = `<p style="opacity:0.5; font-size:0.8rem;">Need ${needed} more for ⭐ Star 1</p>`;
+                    claimEl.innerHTML = '';
+                }
+
+                document.getElementById('end-screen').classList.remove('hidden');
+            }
+
+            // ============================================
+            // STAR CLAIM (calls parent page's claimStar or does it directly)
+            // ============================================
+            window.attemptClaim = async function () {
+                // Try to call the parent window's claimStar function
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage({ type: 'claim-star', starId: 'star1' }, '*');
+                    document.getElementById('claim-area').innerHTML = '<p style="color:#FFD700; font-size:0.8rem;">Claiming... check the main site!</p>';
+                    return;
+                }
+
+                // If running standalone, try direct Supabase + API call
+                try {
+                    const supabaseUrl = localStorage.getItem('sb-url') || '';
+                    const supabaseKey = localStorage.getItem('sb-key') || '';
+
+                    if (!supabaseUrl || !supabaseKey) {
+                        document.getElementById('claim-area').innerHTML = '<p style="color:#ff4444; font-size:0.8rem;">Return to UNIT3 site to claim your reward!</p>';
+                        return;
+                    }
+
+                    const sb = supabase.createClient(supabaseUrl, supabaseKey);
+                    const { data: { user } } = await sb.auth.getUser();
+
+                    if (!user) {
+                        document.getElementById('claim-area').innerHTML = '<p style="color:#ff4444; font-size:0.8rem;">Log in on the UNIT3 site first!</p>';
+                        return;
+                    }
+
+                    // Fetch profile
+                    const { data: profile } = await sb.from('profiles').select('star_star1_claimed, square_customer_id').eq('id', user.id).single();
+
+                    if (profile?.star_star1_claimed) {
+                        document.getElementById('claim-area').innerHTML = '<p style="opacity:0.5; font-size:0.8rem;">Star 1 already claimed!</p>';
+                        return;
+                    }
+
+                    if (!profile?.square_customer_id) {
+                        document.getElementById('claim-area').innerHTML = '<p style="color:#ff4444; font-size:0.8rem;">Link Square account first!</p>';
+                        return;
+                    }
+
+                    const { data: result, error: invokeError } = await sb.functions.invoke('redeem-star', {
+                        body: { customerId: profile.square_customer_id, starId: 'star1' }
+                    });
+
+                    if (!invokeError && result?.success) {
+                        document.getElementById('claim-area').innerHTML = '<p style="color:#FFD700; font-size:0.9rem;">✨ 10 UNITS CLAIMED! ✨</p>';
+                    } else {
+                        throw new Error(result?.error || 'API error');
+                    }
+
+                } catch (err) {
+                    console.error(err);
+                    document.getElementById('claim-area').innerHTML = '<p style="color:#ff4444; font-size:0.8rem;">Error claiming. Try from the main site.</p>';
+                }
+            };
+
+            // ============================================
+            // BUTTON LISTENERS
+            // ============================================
+            document.getElementById('start-btn').addEventListener('click', startGame);
+            document.getElementById('replay-btn').addEventListener('click', startGame);
+
+            // Listen for messages from parent
+            window.addEventListener('message', (e) => {
+                if (e.data === 'start-game') startGame();
+                if (e.data?.type === 'claim-result') {
+                    const claimEl = document.getElementById('claim-area');
+                    if (e.data.success) {
+                        claimEl.innerHTML = '<p style="color:#FFD700; font-size:0.9rem;">✨ 10 UNITS CLAIMED! ✨</p>';
+                    } else {
+                        claimEl.innerHTML = `<p style="color:#ff4444; font-size:0.8rem;">${e.data.error || 'Claim failed'}</p>`;
+                    }
+                }
+            });
+
+            // Prevent scrolling on mobile
+            document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+
+        })();
+    </script>
+</body>
+
+</html>
